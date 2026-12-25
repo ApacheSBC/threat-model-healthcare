@@ -1,54 +1,66 @@
-# Level 1 Data Flow Diagram
+# Level 1 data-flow diagram — logical processes
 
 ```mermaid
 flowchart TB
-    subgraph External
-        Patient[Patient]
-        Doctor[Doctor]
+    subgraph E["External users"]
+        P["Patient"]
+        D["Doctor"]
+        A["Administrator"]
     end
-
-    subgraph "1.0 Authentication"
-        Login[1.1 Login]
-        MFA[1.2 MFA Verify]
-        Session[1.3 Session Mgmt]
+    subgraph API["API and identity"]
+        GW["1.0 Gateway and administration"]
+        AUTH["2.0 Authentication and sessions"]
     end
-
-    subgraph "2.0 Patient Records"
-        View[2.1 View Records]
-        Update[2.2 Update Records]
-        Audit[2.3 Audit Log]
+    subgraph B["Application processes"]
+        PR["3.0 Patient records"]
+        RX["4.0 Prescriptions"]
+        MSG["5.0 Messaging"]
+        VIT["6.0 Vitals and lab processing"]
+        AUD["7.0 Audit events"]
     end
-
-    subgraph "3.0 Prescriptions"
-        Create[3.1 Create Rx]
-        Validate[3.2 Validate]
-        Send[3.3 Send to Pharmacy]
+    subgraph DS["Logical data stores"]
+        DB[("D1 PostgreSQL records and users")]
+        DOC[("D2 Document storage")]
+        CACHE[("D3 Redis session/cache")]
+        LOG[("D4 Audit metadata")]
     end
-
-    subgraph Data
-        UserDB[(User Store)]
-        PatientDB[(Patient Records)]
-        AuditDB[(Audit Logs)]
+    subgraph EX["External integrations"]
+        INS["Insurance"]
+        PH["Pharmacy"]
+        LAB["Lab systems"]
     end
+    P <-->|TB1 credentials, requests, responses| GW
+    D <-->|TB1 credentials, clinical data| GW
+    A <-->|TB1 admin requests and results| GW
+    GW <-->|Identity validation and session claims| AUTH
+    AUTH <-->|TB3 user verification| DB
+    AUTH <-->|TB3 session state| CACHE
+    GW <-->|TB2 record requests| PR
+    GW <-->|TB2 prescription requests| RX
+    GW <-->|TB2 messages| MSG
+    GW <-->|TB2 vital requests| VIT
+    PR <-->|TB3 clinical records| DB
+    PR <-->|TB3 medical documents| DOC
+    RX <-->|TB3 prescription records| DB
+    MSG <-->|TB3 session and message cache| CACHE
+    VIT <-->|TB3 vitals and lab records| DB
+    GW -->|Access and admin events| AUD
+    PR -->|Record access and change events| AUD
+    RX -->|Approval and change events| AUD
+    AUD -->|TB3 minimal event metadata| LOG
+    PR <-->|TB4 claims and eligibility| INS
+    RX <-->|TB4 prescription and status| PH
+    LAB -->|TB4 incoming test results| VIT
+```
 
-    Patient -->|Credentials| Login
-    Login -->|Verify| UserDB
-    Login -->|Token| MFA
-    MFA -->|Session| Session
+## Data classification and handling intentions
 
-    Doctor -->|View Request| View
-    View -->|Query| PatientDB
-    View -->|Log| Audit
-    Audit -->|Store| AuditDB
+| Data | Sensitivity | Intended handling |
+|---|---|---|
+| Patient records, documents, vitals, prescriptions | Restricted healthcare information | Confidential transport and storage; access authorization; log event metadata not clinical contents |
+| Login credentials | Restricted authentication material | TLS in transit; passwords stored as salted slow hashes, never logged |
+| Session tokens | Restricted authentication material | TLS and appropriate protected storage; validate issuer, audience and expiry where applicable; never log raw tokens |
+| Insurance and claims information | Restricted personal/financial information | Purpose-limited data exchange; authenticated external connection |
+| Audit metadata | Sensitive operational information | Restricted access, tamper resistance; minimize identifying data and omit passwords, tokens and raw clinical contents |
 
-    Doctor -->|New Rx| Create
-    Create -->|Check| Validate
-    Validate -->|Approved| Send
-
-## Data Classification
-| Data Type | Classification | Encryption Required | Logging Required |
-|-----------|----------------|---------------------|------------------|
-| Patient Records | PHI - Critical | Yes (AES-256) | Yes - Full |
-| Login Credentials | PII - High | Yes (bcrypt) | Yes - Access |
-| Session Tokens | Sensitive | Yes (JWT signed) | Yes - Access |
-| Audit Logs | Internal | Yes (at rest) | N/A |
+These are proposed control expectations for the model, not findings about an implemented system. Data-store boxes are logical; the exact physical separation has not been supplied.
