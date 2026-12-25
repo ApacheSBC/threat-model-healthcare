@@ -1,20 +1,16 @@
-# Level 0 Data Flow Diagram
+# Level 0 data-flow diagram — context
 
 ```mermaid
 flowchart LR
-    P[Patient] -->|Health Data, Credentials| SC[Solaris Care Connect 360]
-    D[Doctor] -->|Medical Records, Prescriptions| SC
-    SC -->|Notifications, Reports| P
-    SC -->|Patient Data, Alerts| D
-    SC <-->|Claims, Verification| INS[Insurance Provider]
-    SC <-->|Prescriptions| PHARM[Pharmacy Network]
-    LAB[Lab Systems] -->|Test Results| SC
+    P["Patient"] -->|Credentials, health data, requests| SC["Solaris Care Connect 360"]
+    SC -->|Records, messages, notifications| P
+    D["Doctor"] -->|Credentials, clinical updates, prescriptions| SC
+    SC -->|Patient records, vitals, messages| D
+    A["Administrator"] -->|Credentials, administration requests| SC
+    SC -->|Administration results, audit summaries| A
+    SC <-->|Claims and eligibility| INS["Insurance provider"]
+    SC <-->|Prescriptions and status| PHARM["Pharmacy network"]
+    LAB["Lab systems"] -->|Test results| SC
 ```
 
-## External Entities
-- **Patients**: End users accessing health data
-- **Doctors**: Healthcare providers
-- **Insurance**: Claims processing
-- **Pharmacies**: Prescription fulfillment
-- **Labs**: Test result delivery
-
+The six external entities are also represented in the [Level 1 DFD](dfd-level1.md). External integrations are trust boundary TB4; user interactions cross TB1. See [architecture](architecture.md).

@@ -1,40 +1,25 @@
-# Attack Trees - Solaris Care Connect 360
-## Goal: Steal Patient Records
-\`\`\`mermaid
-flowchart TD
-    Goal[Steal Patient Records]
-    Goal --> External[External Attack]
-    Goal --> Insider[Insider Attack]
-    Goal --> Physical[Physical Access]
-    External --> SQLi[SQL Injection]
-    External --> Phish[Phishing]
-    External --> API[API Exploitation]
-    SQLi --> FindVuln[Find SQLi Vulnerability]
-    SQLi --> Exploit[Exploit to Dump Data]
-    SQLi --> Exfil[Exfiltrate Data]
-    Phish --> Recon[Identify Targets]
-    Phish --> Craft[Craft Phishing Email]
-    Phish --> Creds[Steal Credentials]
-    Phish --> Access[Access System]
-    Insider --> Abuse[Abuse Privileges]
-    Insider --> Escalate[Escalate Privileges]
-    Insider --> Export[Export Data]
-    Physical --> Break[Break into Facility]
-    Physical --> Access2[Access Workstation]
-    Physical --> Steal[Steal Data]
-\`\`\`
-## Easiest Path Analysis
-| Path | Steps | Difficulty | Detection Risk |
-|------|-------|------------|----------------|
-| SQL Injection | 3 | Medium | Low (if no WAF) |
-| Phishing | 4 | Low | Medium |
-| Insider | 3 | Low | High (if monitored) |
-| Physical | 3 | High | High |
+# Attack tree — unauthorized access to patient records
 
-**Most Likely Attack**: Phishing (low difficulty, medium detection)
-**Highest Impact**: SQL Injection (can dump entire database)
-## Mitigation Priority
-Focus controls on the easiest paths:
-1. Security awareness training (blocks phishing)
-2. WAF and input validation (blocks SQLi)
-3. Privileged access monitoring (detects insider)
+The goal is reached if any alternative path succeeds. This is a conceptual risk model, not an exploitation guide.
+
+```mermaid
+flowchart TD
+    G["Unauthorized disclosure of patient records"]
+    G -->|OR| SQL["I1: public API data access through SQL injection"]
+    G -->|OR| PH["S1: stolen account credentials"]
+    G -->|OR| ACCESS["E1 / E5 / I2: broken authorization or excessive response"]
+    G -->|OR| INS["R5: unauthorized insider export with inadequate auditing"]
+    SQL -->|Aggravating condition| DBA["E3: overprivileged database identity"]
+    PH -->|Control gap| MFA["Authentication protection not verified"]
+    ACCESS -->|Control gap| RBAC["Server-side role and object checks not verified"]
+    INS -->|Control gap| AUD["Export auditing and monitoring not verified"]
+```
+
+| Path | Relevant risk IDs | Candidate controls |
+|---|---|---|
+| Injection | I1, E3 | Parameterized queries, least-privilege DB identity; WAF as an additional layer |
+| Credential misuse | S1 | Phishing-resistant MFA, identity monitoring, training |
+| Authorization failure | E1, I2, E5 | Server-side role/object authorization and response minimization |
+| Insider export | R5 | Export approval, audit metadata and monitoring |
+
+E5 and R5 are unscored workshop scenarios. No relative attack difficulty, detection probability or actual exploitation was measured. Physical access is excluded from scope. See [scored risks](../templates/risk-register.md) and [control mapping](../templates/control-mapping.md).

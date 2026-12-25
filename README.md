@@ -1,48 +1,57 @@
-# Threat Model — Solaris Care Connect 360
+# Solaris Care Connect 360 — healthcare threat model
 
-A comprehensive security threat model for a healthcare platform managing 50,000 patient records, completed as part of the DevSecAI Threat Modelling Workshop.
+A design-stage security case study from the DevSecAI threat-modelling workshop. The hypothetical healthcare platform includes patient and doctor interfaces, an admin portal, clinical APIs, data stores and external insurance, pharmacy and laboratory integrations.
 
-## Overview
+The scenario assumes 50,000 patient records. **No real patients, deployed healthcare system, actual security incidents or implemented controls are represented.**
 
-**Platform:** Solaris Care Connect 360 (Healthcare SaaS)
-**Scope:** Patient mobile app, doctor portal, admin dashboard, backend APIs, database layer, external integrations
-**Methodology:** STRIDE, MITRE ATT&CK, Cyber Kill Chain, NIST CSF
+[![Portfolio documentation validation](https://github.com/ApacheSBC/threat-model-healthcare/actions/workflows/validate.yml/badge.svg)](https://github.com/ApacheSBC/threat-model-healthcare/actions/workflows/validate.yml)
 
-## Key Findings
+## Deliverables
 
-| Severity | Count | Examples |
-|----------|-------|---------|
-| Critical | 2 | SQL Injection (I1), Credential Phishing (S1) |
-| High | 4 | SQLi to DBA (E3), Privilege Escalation (E1) |
-| Medium | 2 | DDoS (D1), Repudiation (R1) |
+| Artifact | Purpose |
+|---|---|
+| [Threat model report](reports/threat-model-report.md) | Executive summary, findings, scope, treatment and limitations |
+| [Architecture](diagrams/architecture.md) · [diagram](diagrams/architecture2.md) | Logical system components and four trust boundaries |
+| [Level 0 DFD](diagrams/dfd-level0.md) · [Level 1 DFD](diagrams/dfd-level1.md) | Context, logical processes, data stores, data flows and classification |
+| [STRIDE register](templates/stride-threats.md) | All 31 original hypothetical threat scenarios |
+| [Risk register](templates/risk-register.md) | Eight original scores, risk matrix and prioritization |
+| [Attack tree](diagrams/attack-trees.md) · [scenario analysis](templates/kill-chain-analysis.md) | Conceptual attack alternatives and defensive opportunities |
+| [ATT&CK mapping](templates/mitre-mapping.md) | Conditional behavior mapping, with unsupported mappings marked |
+| [Control matrix](templates/control-mapping.md) | Proposed mitigations, NIST CSF 2.0 alignment and verification evidence |
 
-## Repository Structure
+## Scored risk distribution
 
-- diagrams/ — architecture.md, architecture2.md, dfd-level0.md, dfd-level1.md, attack-trees.md
-- reports/ — threat-model-report.md
-- templates/ — stride-threats.md, mitre-mapping.md, kill-chain-analysis.md, risk-register.md, control-mapping.md
+31 scenarios identified; 8 scored; 23 unscored. The matrix applies only to the scored subset.
 
-## Top Risks
+| Priority | Count |
+|---|---|
+| Critical | 2 |
+| High | 4 |
+| Medium | 2 |
+| Low | 0 |
 
-1. **SQL Injection (I1)** — Score 20/25 — Immediate WAF deployment required
-2. **Credential Phishing (S1)** — Score 16/25 — MFA rollout urgently needed
-3. **SQLi to DBA (E3)** — Score 15/25 — Database privilege review required
+| Leading risk | Score | Proposed first treatment |
+|---|---:|---|
+| I1 — SQL injection | 20 | Parameterized queries; WAF as complementary defense |
+| S1 — Credential phishing | 16 | Phishing-resistant MFA and session protection |
+| E3 — Database administrator access | 15 | Least-privilege database identities |
 
-## Immediate Actions
+All eight scored risks are open; actual implementation and residual risk are unverified.
 
-- [ ] Deploy Web Application Firewall (WAF)
-- [ ] Implement MFA for all user types
-- [ ] Review and restrict database account privileges
+## Validate
 
-## Skills Demonstrated
+```bash
+python3 scripts/validate.py
+python3 -m unittest discover -s tests -v
+```
 
-- STRIDE threat categorisation
-- MITRE ATT&CK mapping
-- Cyber Kill Chain analysis
-- Risk scoring (Likelihood × Impact)
-- NIST CSF control mapping
-- Attack tree development
-- Professional security documentation
+The standard-library validation checks risk arithmetic, severity bands, matching counts, ID traceability, control coverage, relative documentation links and Mermaid fence structure. CI additionally renders every Mermaid diagram using a version-pinned CLI and uploads the rendered SVGs. Neither check assesses live infrastructure or certifies diagram semantics, control effectiveness or compliance. Reports from actual runs are available in [GitHub Actions](https://github.com/ApacheSBC/threat-model-healthcare/actions).
 
----
-*Part of the DevSecAI Bootcamp — Project 3: Threat Modelling Workshop*
+## Skills demonstrated
+
+Secure-by-design reasoning, STRIDE classification, data-flow and trust-boundary modelling, qualitative risk scoring, conditional ATT&CK mapping, NIST CSF control selection, and testable security acceptance criteria. The methodology is transferable to application, cloud and AI security architecture, but this case study contains no AI system.
+
+## References
+
+- [MITRE ATT&CK Enterprise](https://attack.mitre.org/)
+- [NIST Cybersecurity Framework 2.0](https://doi.org/10.6028/NIST.CSWP.29)
